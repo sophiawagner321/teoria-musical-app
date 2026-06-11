@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ritmo & Harmonia - Teoria Musical</title>
+  
+  <!-- Tailwind CSS para Estilização Rápida e Moderna -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Configurações do Tailwind para Tema Escuro Personalizado -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              850: '#1e293b',
+              950: '#020617',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons para Ícones Vetoriais Incríveis -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Estilos Customizados para Efeitos 3D Reais, Toque e Animações -->
+  <style>
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes heartBurst {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+    @keyframes slideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    @keyframes bounceCount {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.25); }
+    }
+    .animate-float {
+      animation: float 4s ease-in-out infinite;
+    }
+    .animate-heart {
+      animation: heartBurst 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .animate-slide-in {
+      animation: slideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-bounce-count {
+      animation: bounceCount 0.3s ease-out;
+    }
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .preserve-3d {
+      transform-style: preserve-3d;
+    }
+    .card-3d {
+      transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.4s ease;
+    }
+    
+    /* Ativa a inclinação 3D apenas se o dispositivo suportar HOVER (evita bugs em ecrãs táteis) */
+    @media (hover: hover) {
+      .card-3d:hover {
+        transform: rotateX(6deg) rotateY(-6deg) translateY(-6px);
+        box-shadow: 0 20px 30px rgba(124, 58, 237, 0.25), 0 0 15px rgba(139, 92, 246, 0.1);
+      }
+    }
+
+    /* Oculta a barra de scroll horizontal padrão nos filtros mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-purple-600 selection:text-white antialiased">
+
+  <!-- Toast de Notificação Inteligente -->
+  <div id="toast-container" class="fixed top-5 left-1/2 transform -translate-x-1/2 z-50 pointer-events-none hidden">
+    <div class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 border border-purple-400 max-w-[90vw] text-center justify-center animate-bounce">
+      <i data-lucide="sparkles" class="w-5 h-5 text-yellow-300 shrink-0"></i>
+      <span id="toast-text" class="font-bold text-xs sm:text-sm leading-tight">Notificação</span>
+    </div>
+  </div>
+
+  <!-- Header Principal -->
+  <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+      
+      <!-- Logótipo e Título -->
+      <div class="flex items-center gap-3 self-start sm:self-auto">
+        <div class="p-2 bg-gradient-to-tr from-purple-600 to-indigo-500 rounded-xl shadow-md shadow-purple-500/10">
+          <i data-lucide="music" class="w-6 h-6 sm:w-7 sm:h-7 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent tracking-tight leading-none">
+            Ritmo & Harmonia
+          </h1>
+          <p class="text-[10px] sm:text-xs text-purple-300 font-semibold tracking-wide uppercase mt-0.5">
+            Teoria Musical Interativa 🚀
+          </p>
+        </div>
+      </div>
+
+      <!-- Barra de Pesquisa e Mochila -->
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <div class="relative flex-1 sm:w-48 md:w-56">
+          <input
+            id="input-pesquisa"
+            type="text"
+            placeholder="Procurar temas..."
+            class="w-full bg-slate-950 border border-slate-800 focus:border-purple-500 rounded-xl px-3.5 py-1.5 text-xs sm:text-sm text-slate-200 placeholder-slate-500 transition-all outline-none"
+          />
+        </div>
+
+        <button
+          id="btn-abrir-mochila"
+          class="relative flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 h-[38px] bg-slate-800 text-slate-400"
+        >
+          <i data-lucide="briefcase" class="w-4.5 h-4.5"></i>
+          <span class="hidden md:inline">Mochila</span>
+          <span id="badge-mochila" class="hidden bg-pink-500 text-white text-[10px] font-black rounded-full w-5 h-5 flex items-center justify-center border-2 border-slate-900 shadow-sm">
+            0
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 sm:py-8">
+    
+    <!-- Banner Hero Redimensionado para Telemóveis -->
+    <div class="relative overflow-hidden bg-gradient-to-b sm:bg-gradient-to-r from-slate-900 to-indigo-950 rounded-2xl p-5 sm:p-8 mb-8 border border-slate-800 shadow-xl">
+      <div class="absolute top-0 right-0 w-48 h-48 bg-purple-600/5 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative flex flex-col lg:flex-row items-center justify-between gap-6 z-10">
+        <div class="space-y-3 text-center lg:text-left">
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-[10px] font-extrabold uppercase tracking-widest">
+            <i data-lucide="sparkles" class="w-3 h-3"></i> Nível Bronze Ativo
+          </span>
+          <h2 class="text-xl sm:text-3xl font-black text-white leading-tight">
+            Aprende teoria musical a brincar e acumula conquistas!
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl mx-auto lg:mx-0">
+            Adiciona os teus temas favoritos à <strong class="text-purple-400">Mochila de Estudo</strong> para criares o teu próprio roteiro de treino. Abre qualquer lição para ouvires os sons reais das notas!
+          </p>
+        </div>
+        
+        <!-- Caixa de Progresso (Gamificação) -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 w-full lg:w-64 flex flex-col gap-2.5 shadow-md">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 font-bold uppercase tracking-wider">
+            <span>Roteiro de Conquistas</span>
+            <i data-lucide="award" class="w-4 h-4 text-yellow-400"></i>
+          </div>
+          <div class="space-y-0.5">
+            <div class="text-xl font-black text-white flex items-baseline gap-1">
+              <span id="pontos-total">0</span> <span class="text-[10px] text-purple-400">XP</span>
+            </div>
+          </div>
+          <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+            <div id="progresso-bar" class="bg-gradient-to-r from-purple-500 to-pink-500 h-full transition-all duration-300 w-0"></div>
+          </div>
+          <div class="text-[10px] text-slate-500 flex justify-between">
+            <span id="progresso-texto">0 / 6 módulos</span>
+            <span id="progresso-percentagem">0%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros de Categoria (Carrossel Horizontal Inteligente) -->
+    <section class="mb-8">
+      <h3 class="text-xs font-extrabold text-slate-500 uppercase tracking-widest mb-3.5 flex items-center gap-1.5">
+        <i data-lucide="compass" class="w-4.5 h-4.5 text-purple-500"></i> Explorar Temas
+      </h3>
+      
+      <div id="categoria-filtros" class="flex overflow-x-auto pb-2 gap-2 no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
+        <!-- Inserido dinamicamente por JS -->
+      </div>
+    </section>
+
+    <!-- Grid de Módulos Educacionais -->
+    <section id="grid-modulos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 perspective-1000">
+      <!-- Inserido dinamicamente por JS -->
+    </section>
+
+    <!-- Mochila Lateral (Estilo Carrinho / Slider Lateral) -->
+    <section id="drawer-mochila" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden">
+      <div class="absolute inset-y-0 right-0 max-w-full flex w-full sm:w-auto">
+        <div class="w-full sm:w-96 bg-slate-900 border-l border-slate-800 flex flex-col justify-between shadow-2xl h-full animate-slide-in">
+          
+          <!-- Topo da Mochila -->
+          <div class="p-4 sm:p-5 border-b border-slate-800 flex justify-between items-center bg-slate-900/50">
+            <div class="flex items-center gap-2">
+              <i data-lucide="briefcase" class="w-5.5 h-5.5 text-purple-400"></i>
+              <div>
+                <h3 class="text-sm sm:text-base font-black text-white">Mochila de Estudo</h3>
+                <p class="text-[10px] text-slate-400">O teu roteiro de hoje</p>
+              </div>
+            </div>
+            <button id="btn-fechar-mochila" class="p-2 bg-slate-800 rounded-xl text-slate-400 hover:text-white">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <!-- Conteúdo Dinâmico da Mochila -->
+          <div id="mochila-itens" class="flex-1 overflow-y-auto p-4 space-y-3">
+            <!-- Gerado via JS -->
+          </div>
+
+          <!-- Rodapé de Ações da Mochila -->
+          <div class="p-4 sm:p-5 border-t border-slate-800 bg-slate-950/60 space-y-3">
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-400">Recompensa Total:</span>
+              <span class="font-black text-yellow-400 flex items-center gap-1">
+                <i data-lucide="sparkles" class="w-4.5 h-4.5"></i>
+                <span id="mochila-total-xp">0</span> XP
+              </span>
+            </div>
+
+            <div class="flex gap-2">
+              <button id="btn-começar-estudo" class="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all">
+                <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Começar Roteiro
+              </button>
+              <button id="btn-limpar-mochila" class="px-3 py-2.5 bg-slate-800 text-slate-400 hover:text-white rounded-xl transition-colors">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Modal Interativo de Detalhes e Atividades -->
+    <section id="modal-detalhes" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/95 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4">
+      <div class="relative bg-slate-900 border border-slate-800 rounded-2xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+        <!-- Inserido dinamicamente por JS para garantir atualização de estado limpa -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-16 border-t border-slate-900 bg-slate-950 py-8 px-4 text-center">
+    <div class="max-w-7xl mx-auto space-y-3">
+      <div class="flex justify-center gap-2 items-center">
+        <div class="p-1.5 bg-slate-900 rounded-lg text-purple-400 border border-slate-800">
+          <i data-lucide="music" class="w-4.5 h-4.5"></i>
+        </div>
+        <span class="text-xs sm:text-sm font-black text-white">Ritmo & Harmonia</span>
+      </div>
+      <p class="text-[10px] sm:text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+        Teoria musical básica adaptada e facilitada para jovens aprendizes. Adiciona temas à mochila e descobre novos sons!
+      </p>
+      <div class="text-[9px] text-slate-600">
+        © 2026 Ritmo & Harmonia Inc. • Jogos Educativos Musicais.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script Principal com Gestão de Estado da Aplicação -->
+  <script>
+    // Banco de Dados Estático de Módulos (Conteúdo traduzido e adaptado para PT-PT)
+    const MODULOS_EDUCACIONAIS = [
+      {
+        id: 'm1',
+        titulo: 'As Notas Musicais',
+        categoria: 'básico',
+        dificuldade: 'Iniciante 🟢',
+        duracao: '10 min',
+        pontos: 150,
+        descricao: 'Conhece as 7 notas mágicas (Dó, Ré, Mi, Fá, Sol, Lá, Si) que constroem todas as músicas do universo!',
+        conteudoCompleto: {
+          introducao: 'Imagina que as notas musicais são como blocos de montar Lego. Com apenas 7 blocos diferentes, consegues construir castelos gigantescos de som!',
+          curiosidade: 'Sabias que o nome das notas foi inspirado num hino religioso em latim medieval do século XI, criado por um monge chamado Guido d\'Arezzo?',
+          desafio: 'Qual nota vem logo a seguir ao Sol na sequência ascendente?',
+          opcoes: ['Lá', 'Fá', 'Si', 'Ré'],
+          respostaCorreta: 0,
+          audioFrequencias: [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88] // C4 até B4
+        },
+        imagemBg: 'from-pink-500 via-purple-500 to-indigo-500',
+        icone: 'music',
+        corDestaque: 'pink'
+      },
+      {
+        id: 'm2',
+        titulo: 'O Ritmo e a Batida',
+        categoria: 'ritmo',
+        dificuldade: 'Iniciante 🟢',
+        duracao: '15 min',
+        pontos: 200,
+        descricao: 'Aprende a controlar o tempo! Descobre o que são batidas por minuto (BPM), compassos e como te moveres no tempo certo.',
+        conteudoCompleto: {
+          introducao: 'O ritmo é o esqueleto da música. É o que faz o teu pé bater no chão e a tua cabeça balançar automaticamente durante uma canção!',
+          curiosidade: 'O teu coração tem um ritmo! Quando estás a descansar, ele bate a cerca de 60-80 BPM, o mesmo andamento de uma balada suave.',
+          desafio: 'Se uma música tem 120 BPM, quantas batidas acontecem em exatamente um segundo?',
+          opcoes: ['1 batida', '2 batidas', '4 batidas', 'Meia batida'],
+          respostaCorreta: 1,
+          audioFrequencias: [100, 100, 100, 100] // Simulação de batida grave de metrónomo
+        },
+        imagemBg: 'from-amber-500 via-orange-500 to-red-500',
+        icone: 'activity',
+        corDestaque: 'amber'
+      },
+      {
+        id: 'm3',
+        titulo: 'Leitura de Partitura',
+        categoria: 'partitura',
+        dificuldade: 'Intermediário 🟡',
+        duracao: '20 min',
+        pontos: 300,
+        descricao: 'Decifra a linguagem secreta dos músicos! Entende a pauta, a Clave de Sol e como ler as notas flutuando nas linhas.',
+        conteudoCompleto: {
+          introducao: 'A partitura é como um mapa do tesouro musical. Assim que aprendes a ler, ficas capaz de tocar qualquer música escrita nos últimos 500 anos!',
+          curiosidade: 'A Clave de Sol serve para indicar o nome das notas. A curva central dela abraça a segunda linha da pauta, definindo que ali fica a nota Sol.',
+          desafio: 'Em qual linha da pauta (contando de baixo para cima) fica a nota Sol na Clave de Sol?',
+          opcoes: ['1ª linha', '2ª linha', '3ª linha', '4ª linha'],
+          respostaCorreta: 1,
+          audioFrequencias: [392.00] // Frequência da nota Sol (G4)
+        },
+        imagemBg: 'from-emerald-500 via-teal-500 to-cyan-500',
+        icone: 'layers',
+        corDestaque: 'emerald'
+      },
+      {
+        id: 'm4',
+        titulo: 'Intervalos Musicais',
+        categoria: 'avançado',
+        dificuldade: 'Avançado 🔴',
+        duracao: '25 min',
+        pontos: 400,
+        descricao: 'Descobre a distância e o sentimento entre duas notas. Porque é que alguns intervalos soam felizes e outros assustadores?',
+        conteudoCompleto: {
+          introducao: 'A distância entre duas notas chama-se intervalo. Eles transmitem as emoções da música: tons maiores soam alegres, menores trazem melancolia!',
+          curiosidade: 'O intervalo de "Trítono" (três tons inteiros) era conhecido na Idade Média como "a nota do diabo" e era proibido por soar tenso demais.',
+          desafio: 'Que sensação costuma transmitir um intervalo harmónico de Terça Maior?',
+          opcoes: ['Tristeza profunda', 'Alegria e otimismo', 'Mistério de suspense', 'Calma de embalar'],
+          respostaCorreta: 1,
+          audioFrequencias: [261.63, 329.63] // Acorde básico de Terça Maior (Dó e Mi)
+        },
+        imagemBg: 'from-blue-600 via-violet-600 to-fuchsia-600',
+        icone: 'compass',
+        corDestaque: 'blue'
+      },
+      {
+        id: 'm5',
+        titulo: 'Famílias dos Instrumentos',
+        categoria: 'instrumentos',
+        dificuldade: 'Iniciante 🟢',
+        duracao: '12 min',
+        pontos: 150,
+        descricao: 'Sopros, cordas, percussão ou teclas? Descobre como cada instrumento gera o seu som único e característico.',
+        conteudoCompleto: {
+          introducao: 'Uma orquestra é como uma equipa de super-heróis, dividida em secções: as Cordas vibrantes, os Sopros de metal/madeira e a poderosa Percussão!',
+          curiosidade: 'O piano é um instrumento curioso: tem teclas, mas as suas notas vêm de martelos que batem em cordas de aço. É um instrumento de cordas percutidas!',
+          desafio: 'A que família pertence a tradicional flauta transversal?',
+          opcoes: ['Cordas', 'Sopros de Madeira', 'Sopros de Metal', 'Percussão'],
+          respostaCorreta: 1,
+          audioFrequencias: [523.25, 587.33, 659.25] // Sons agudos e límpidos
+        },
+        imagemBg: 'from-violet-500 via-purple-500 to-pink-500',
+        icone: 'book-open',
+        corDestaque: 'violet'
+      },
+      {
+        id: 'm6',
+        titulo: 'Acordes e Harmonias',
+        categoria: 'avançado',
+        dificuldade: 'Avançado 🔴',
+        duracao: '30 min',
+        pontos: 500,
+        descricao: 'Combina notas para criares superpoderes sonoros. Aprende a juntar três notas ou mais ao mesmo tempo!',
+        conteudoCompleto: {
+          introducao: 'Harmonia acontece quando várias notas soam juntas ao mesmo tempo. É a tela colorida onde a melodia desenha a sua história.',
+          curiosidade: 'O acorde mais tocado na música pop ocidental é a tríade de Dó Maior (Dó, Mi, Sol), pela sua simplicidade e brilho.',
+          desafio: 'Como chamamos a um acorde composto por exatamente três notas diferentes?',
+          opcoes: ['Dueto', 'Tríade', 'Trio', 'Quarteto'],
+          respostaCorreta: 1,
+          audioFrequencias: [261.63, 329.63, 392.00] // Tríade Perfeita de Dó Maior
+        },
+        imagemBg: 'from-cyan-500 via-blue-500 to-indigo-500',
+        icone: 'volume-2',
+        corDestaque: 'cyan'
+      }
+    ];
+
+    // Estado Geral da Aplicação
+    const state = {
+      moduloSelecionado: null,
+      mochila: [],
+      favoritos: [],
+      categoriaAtiva: 'todos',
+      pesquisa: '',
+      feedbackQuiz: null,
+      respostaSelecionada: null,
+      notificacao: null
+    };
+
+    // Inicialização de Elementos HTML
+    const inputPesquisa = document.getElementById('input-pesquisa');
+    const btnAbrirMochila = document.getElementById('btn-abrir-mochila');
+    const btnFecharMochila = document.getElementById('btn-fechar-mochila');
+    const drawerMochila = document.getElementById('drawer-mochila');
+    const modalDetalhes = document.getElementById('modal-detalhes');
+    const gridModulos = document.getElementById('grid-modulos');
+    const categoriaFiltros = document.getElementById('categoria-filtros');
+    const badgeMochila = document.getElementById('badge-mochila');
+    const mochilaItens = document.getElementById('mochila-itens');
+    const mochilaTotalXp = document.getElementById('mochila-total-xp');
+    const btnComecarEstudo = document.getElementById('btn-começar-estudo');
+    const btnLimparMochila = document.getElementById('btn-limpar-mochila');
+    const pontosTotalSpan = document.getElementById('pontos-total');
+    const progressoBar = document.getElementById('progresso-bar');
+    const progressoTexto = document.getElementById('progresso-texto');
+    const progressoPercentagem = document.getElementById('progresso-percentagem');
+
+    // Categorias estáticas para os filtros
+    const CATEGORIAS = [
+      { id: 'todos', label: 'Todos' },
+      { id: 'básico', label: 'Fundamentos' },
+      { id: 'ritmo', label: 'Tempo & Ritmo' },
+      { id: 'partitura', label: 'Partituras' },
+      { id: 'instrumentos', label: 'Instrumentos' },
+      { id: 'avançado', label: 'Acordes' }
+    ];
+
+    // Disparador de Notificações Toast
+    function dispararNotificacao(texto) {
+      const toastContainer = document.getElementById('toast-container');
+      const toastText = document.getElementById('toast-text');
+      
+      toastText.innerText = texto;
+      toastContainer.classList.remove('hidden');
+      
+      setTimeout(() => {
+        toastContainer.classList.add('hidden');
+      }, 3000);
+    }
+
+    // Sintetizador de Áudio Real com Web Audio API (Seguro para navegadores modernos)
+    function tocarSons(frequencias) {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        frequencias.forEach((freq, index) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + (index * 0.25));
+          
+          gain.gain.setValueAtTime(0.12, audioCtx.currentTime + (index * 0.25));
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + (index * 0.25) + 0.35);
+          
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          
+          osc.start(audioCtx.currentTime + (index * 0.25));
+          osc.stop(audioCtx.currentTime + (index * 0.25) + 0.4);
+        });
+      } catch (err) {
+        console.warn('A Audio Context API não é suportada neste navegador.', err);
+      }
+    }
+
+    // Função para Alternar Favorito
+    window.alternarFavorito = function(id, e) {
+      if (e) e.stopPropagation();
+      const index = state.favoritos.indexOf(id);
+      if (index > -1) {
+        state.favoritos.splice(index, 1);
+        dispararNotificacao("Removido dos favoritos! 💔");
+      } else {
+        state.favoritos.push(id);
+        dispararNotificacao("Adicionado aos favoritos! ❤️");
+      }
+      render();
+    };
+
+    // Função para Adicionar à Mochila (Carrinho de Estudo)
+    window.adicionarMochila = function(id, e) {
+      if (e) e.stopPropagation();
+      const modulo = MODULOS_EDUCACIONAIS.find(m => m.id === id);
+      if (state.mochila.some(item => item.id === id)) {
+        dispararNotificacao("Tema já está guardado na mochila! 🎒");
+        return;
+      }
+      state.mochila.push(modulo);
+      
+      // Animação temporária de bounce no botão mochila
+      btnAbrirMochila.classList.add('animate-bounce-count', 'scale-105');
+      setTimeout(() => btnAbrirMochila.classList.remove('animate-bounce-count', 'scale-105'), 300);
+      
+      dispararNotificacao(`"${modulo.titulo}" foi colocado na mochila! 🚀`);
+      render();
+    };
+
+    // Função para Remover da Mochila
+    window.removerMochila = function(id, e) {
+      if (e) e.stopPropagation();
+      state.mochila = state.mochila.filter(item => item.id !== id);
+      dispararNotificacao("Tema removido da mochila! 🎒");
+      render();
+    };
+
+    // Função para checar resposta do Quiz no Modal
+    window.selecionarResposta = function(opcaoIndex, respostaCorreta) {
+      state.respostaSelecionada = opcaoIndex;
+      if (opcaoIndex === respostaCorreta) {
+        state.feedbackQuiz = 'correto';
+        tocarSons([261.63, 329.63, 392.00, 523.25]); // Acorde ascendente alegre
+      } else {
+        state.feedbackQuiz = 'errado';
+        tocarSons([150, 120]); // Sons graves tristes
+      }
+      renderModal();
+    };
+
+    // Função para carregar e exibir Modal de Detalhes
+    window.abrirModal = function(id) {
+      const modulo = MODULOS_EDUCACIONAIS.find(m => m.id === id);
+      state.moduloSelecionado = modulo;
+      state.feedbackQuiz = null;
+      state.respostaSelecionada = null;
+      
+      modalDetalhes.classList.remove('hidden');
+      renderModal();
+    };
+
+    window.fecharModal = function() {
+      state.moduloSelecionado = null;
+      modalDetalhes.classList.add('hidden');
+    };
+
+    // Renderiza a estrutura interna do Modal Dinamicamente
+    function renderModal() {
+      if (!state.moduloSelecionado) return;
+      
+      const mod = state.moduloSelecionado;
+      const estaSalvo = state.mochila.some(item => item.id === mod.id);
+      const eFavorito = state.favoritos.includes(mod.id);
+
+      modalDetalhes.innerHTML = `
+        <div class="relative bg-slate-900 border border-slate-800 rounded-2xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+          
+          <!-- Topo Temático com Gradiente -->
+          <div class="h-32 sm:h-36 bg-gradient-to-r ${mod.imagemBg} relative p-4 sm:p-5 flex flex-col justify-end overflow-hidden">
+            <div class="absolute top-3 right-3 flex gap-1.5 z-10">
+              <button onclick="alternarFavorito('${mod.id}'); renderModal();" class="p-2 bg-slate-950/60 text-white rounded-lg">
+                <i data-lucide="heart" class="w-4 h-4 ${eFavorito ? 'fill-current text-red-500' : ''}"></i>
+              </button>
+              <button onclick="fecharModal()" class="p-2 bg-slate-950/60 text-white rounded-lg">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <span class="text-[9px] font-black uppercase text-white/95 bg-slate-950/35 backdrop-blur-sm self-start px-2 py-0.5 rounded-full mb-1">
+              Atividade • ${mod.dificuldade}
+            </span>
+            <h3 class="text-lg sm:text-xl font-black text-white leading-tight">${mod.titulo}</h3>
+          </div>
+
+          <!-- Conteúdo Didático -->
+          <div class="p-4 sm:p-6 space-y-5">
+            
+            <!-- Conceito -->
+            <div class="space-y-1.5">
+              <h4 class="text-[10px] font-black text-purple-400 uppercase tracking-widest flex items-center gap-1">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Teoria Sem Complicações
+              </h4>
+              <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                ${mod.conteudoCompleto.introducao}
+              </p>
+            </div>
+
+            <!-- Sabias Que -->
+            <div class="p-3 sm:p-4 bg-slate-950 rounded-xl border border-slate-850 flex gap-3 items-start">
+              <div class="p-1.5 bg-purple-500/10 rounded-lg text-purple-400 shrink-0 mt-0.5">
+                <i data-lucide="info" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <span class="text-[9px] font-bold text-slate-500 uppercase block mb-0.5">Sabias que?</span>
+                <p class="text-slate-400 text-xs leading-relaxed">
+                  ${mod.conteudoCompleto.curiosidade}
+                </p>
+              </div>
+            </div>
+
+            <!-- Reprodutor de Frequências Reais -->
+            <div class="p-4 bg-gradient-to-r from-slate-950 to-slate-900 rounded-xl border border-slate-850 flex items-center justify-between gap-4">
+              <div class="min-w-0">
+                <h5 class="font-extrabold text-xs text-white">Estúdio de Som Ativo</h5>
+                <p class="text-[10px] text-slate-500 truncate">Sente a vibração sonora real e treina o ouvido</p>
+              </div>
+              <button onclick="tocarSons([${mod.conteudoCompleto.audioFrequencias.join(',')}])" class="p-2.5 sm:p-3 bg-purple-600 hover:bg-purple-500 text-white rounded-full flex items-center justify-center shadow-md shadow-purple-600/10 shrink-0">
+                <i data-lucide="play" class="w-4 h-4 sm:w-4.5 sm:h-4.5 fill-current"></i>
+              </button>
+            </div>
+
+            <!-- Quiz de Fixação -->
+            <div class="space-y-3 pt-3 border-t border-slate-850">
+              <h4 class="text-[10px] font-black text-pink-400 uppercase tracking-widest flex items-center gap-1">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Desafio Rápido
+              </h4>
+              <p class="text-xs sm:text-sm font-semibold text-white">
+                ${mod.conteudoCompleto.desafio}
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${mod.conteudoCompleto.opcoes.map((opcao, idx) => {
+                  let classes = "bg-slate-950 border-slate-850 text-slate-300 hover:bg-slate-800";
+                  if (state.respostaSelecionada === idx) {
+                    classes = state.feedbackQuiz === 'correto'
+                      ? "bg-emerald-500/10 border-emerald-500 text-emerald-400"
+                      : "bg-red-500/10 border-red-500 text-red-400";
+                  }
+                  return `
+                    <button onclick="selecionarResposta(${idx}, ${mod.conteudoCompleto.respostaCorreta})" class="p-3 rounded-xl text-left text-xs font-bold border transition-all ${classes}" style="min-height: 44px">
+                      ${opcao}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${state.feedbackQuiz === 'correto' ? `
+                <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-emerald-400 text-[11px] font-bold flex items-center gap-1.5">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i> Excelente! Conquistaste +${mod.pontos} XP para o teu progresso! 🎉
+                </div>
+              ` : ''}
+
+              ${state.feedbackQuiz === 'errado' ? `
+                <div class="p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-[11px] font-bold">
+                  Tentativa incorreta! Lê a caixa de informação acima e experimenta outra vez.
+                </div>
+              ` : ''}
+            </div>
+
+          </div>
+
+          <!-- Botões do Rodapé -->
+          <div class="p-4 border-t border-slate-850 bg-slate-950/40 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+            <span class="text-[10px] text-slate-500 font-semibold text-center sm:text-left">
+              Trilha ideal para jovens exploradores musicais.
+            </span>
+            
+            <div class="flex gap-2 w-full sm:w-auto">
+              <button onclick="fecharModal()" class="flex-1 sm:flex-initial px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold">
+                Voltar
+              </button>
+              
+              <button onclick="adicionarMochila('${mod.id}'); fecharModal();" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 ${estaSalvo ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-purple-600 hover:bg-purple-500 text-white'}">
+                <i data-lucide="briefcase" class="w-4 h-4"></i>
+                ${estaSalvo ? 'Salvo' : 'Guardar'}
+              </button>
+            </div>
+          </div>
+
+        </div>
+      `;
+      
+      lucide.createIcons();
+    }
+
+    // Filtros de Categoria Ativa
+    window.setCategoriaAtiva = function(catId) {
+      state.categoriaAtiva = catId;
+      render();
+    };
+
+    // Função de Renderização Completa e Responsiva
+    function render() {
+      // 1. Renderiza Filtros de Categoria com Scroll-Snap
+      categoriaFiltros.innerHTML = CATEGORIAS.map(cat => {
+        const ativo = state.categoriaAtiva === cat.id;
+        return `
+          <button
+            onclick="setCategoriaAtiva('${cat.id}')"
+            class="snap-start shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 ${
+              ativo
+                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md'
+                : 'bg-slate-900 border border-slate-800 text-slate-400 hover:bg-slate-800/60'
+            }"
+          >
+            ${cat.label}
+          </button>
+        `;
+      }).join('');
+
+      // 2. Filtra os Módulos Musicais
+      const modulosFiltrados = MODULOS_EDUCACIONAIS.filter(modulo => {
+        const atendeCategoria = state.categoriaAtiva === 'todos' || modulo.categoria === state.categoriaAtiva;
+        const atendePesquisa = modulo.titulo.toLowerCase().includes(state.pesquisa.toLowerCase()) || 
+                               modulo.descricao.toLowerCase().includes(state.pesquisa.toLowerCase());
+        return atendeCategoria && atendePesquisa;
+      });
+
+      // 3. Renderiza os Cards dos Módulos com Hover 3D Desativado no Mobile
+      if (modulosFiltrados.length > 0) {
+        gridModulos.innerHTML = modulosFiltrados.map(mod => {
+          const estaSalvo = state.mochila.some(item => item.id === mod.id);
+          const eFavorito = state.favoritos.includes(mod.id);
+
+          return `
+            <div
+              onclick="abrirModal('${mod.id}')"
+              class="card-3d preserve-3d relative flex flex-col justify-between bg-slate-900 rounded-2xl border border-slate-800 p-4 sm:p-5 overflow-hidden cursor-pointer group active:scale-[0.98] sm:active:scale-100 transition-transform"
+            >
+              <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-500 to-pink-500"></div>
+
+              <div class="space-y-3">
+                <!-- Linha Superior: Nível e Coração -->
+                <div class="flex justify-between items-center">
+                  <span class="text-[10px] font-black px-2.5 py-0.5 bg-purple-500/10 text-purple-400 rounded-full uppercase border border-purple-500/20">
+                    ${mod.categoria}
+                  </span>
+                  
+                  <!-- Área de Toque Otimizada -->
+                  <button
+                    onclick="alternarFavorito('${mod.id}', event)"
+                    class="p-2.5 rounded-xl transition-all ${
+                      eFavorito 
+                        ? 'bg-red-500/15 text-red-500 scale-105' 
+                        : 'bg-slate-850/80 text-slate-500'
+                    }"
+                    style="min-width: 40px; min-height: 40px;"
+                  >
+                    <i data-lucide="heart" class="w-4.5 h-4.5 ${eFavorito ? 'fill-current animate-heart' : ''}"></i>
+                  </button>
+                </div>
+
+                <!-- Ícone e Título Principal -->
+                <div class="flex items-center gap-3">
+                  <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-purple-400">
+                    <i data-lucide="${mod.icone}" class="w-5.5 h-5.5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-bold text-slate-500 block">
+                      ${mod.dificuldade} • ${mod.duracao}
+                    </span>
+                    <h4 class="text-sm sm:text-base font-black text-white truncate group-hover:text-purple-300">
+                      ${mod.titulo}
+                    </h4>
+                  </div>
+                </div>
+
+                <!-- Descrição Curta -->
+                <p class="text-slate-400 text-xs leading-relaxed line-clamp-3">
+                  ${mod.descricao}
+                </p>
+              </div>
+
+              <!-- Recompensas e Ações -->
+              <div class="mt-4 pt-3 border-t border-slate-855 flex items-center justify-between">
+                <div class="flex items-center gap-1 text-[11px] font-bold text-slate-300">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-yellow-400"></i>
+                  <span>+${mod.pontos} XP</span>
+                </div>
+
+                <button
+                  onclick="adicionarMochila('${mod.id}', event)"
+                  class="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-black transition-all ${
+                    estaSalvo
+                      ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                      : 'bg-purple-600 text-white'
+                  }"
+                  style="min-height: 34px"
+                >
+                  <i data-lucide="${estaSalvo ? 'bookmark-check' : 'briefcase'}" class="w-3.5 h-3.5"></i>
+                  <span>${estaSalvo ? 'Salvo' : 'Estudar'}</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        gridModulos.innerHTML = `
+          <div class="col-span-full py-12 text-center">
+            <p class="text-slate-500 text-sm">Nenhum módulo musical encontrado com estes filtros...</p>
+          </div>
+        `;
+      }
+
+      // 4. Atualiza os Dados Globais da Mochila de Estudo
+      const totalItensMochila = state.mochila.length;
+      const totalXpMochila = state.mochila.reduce((acc, item) => acc + item.pontos, 0);
+
+      // Badge e Botão Mochila
+      if (totalItensMochila > 0) {
+        badgeMochila.classList.remove('hidden');
+        badgeMochila.innerText = totalItensMochila;
+        btnAbrirMochila.className = "relative flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 h-[38px] bg-gradient-to-r from-purple-600 to-indigo-600 text-white";
+      } else {
+        badgeMochila.classList.add('hidden');
+        btnAbrirMochila.className = "relative flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 h-[38px] bg-slate-800 text-slate-400";
+      }
+
+      // Barra de Progresso do Hero
+      pontosTotalSpan.innerText = totalXpMochila;
+      const percentagem = Math.round((totalItensMochila / MODULOS_EDUCACIONAIS.length) * 100);
+      progressoBar.style.width = `${percentagem}%`;
+      progressoTexto.innerText = `${totalItensMochila} / ${MODULOS_EDUCACIONAIS.length} módulos`;
+      progressoPercentagem.innerText = `${percentagem}%`;
+
+      // Mochila Drawer Itens
+      mochilaTotalXp.innerText = totalXpMochila;
+      if (totalItensMochila === 0) {
+        mochilaItens.innerHTML = `
+          <div class="text-center py-16 space-y-3">
+            <div class="w-12 h-12 bg-slate-800 rounded-full flex items-center justify-center mx-auto text-slate-500">
+              <i data-lucide="briefcase" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h4 class="text-white text-xs font-bold">Mochila Vazia</h4>
+              <p class="text-slate-500 text-[10px] px-4 mt-1">Coloca os módulos musicais para começares o teu treino diário!</p>
+            </div>
+          </div>
+        `;
+      } else {
+        mochilaItens.innerHTML = state.mochila.map(item => `
+          <div class="flex items-center gap-3 bg-slate-950 p-3 rounded-xl border border-slate-850">
+            <div class="p-2 bg-slate-900 rounded-lg text-purple-400">
+              <i data-lucide="${item.icone}" class="w-4.5 h-4.5"></i>
+            </div>
+            
+            <div class="flex-1 min-w-0">
+              <h4 class="font-extrabold text-xs text-white truncate">
+                ${item.titulo}
+              </h4>
+              <span class="text-[9px] text-slate-500">
+                ${item.duracao} • +${item.pontos} XP
+              </span>
+            </div>
+
+            <button
+              onclick="removerMochila('${item.id}', event)"
+              class="p-2 text-slate-500 hover:text-red-400 rounded-lg"
+            >
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `).join('');
+      }
+
+      // Recria todos os ícones dinâmicos do Lucide
+      lucide.createIcons();
+    }
+
+    // Gestores de Eventos para Abrir/Fechar Mochila
+    btnAbrirMochila.addEventListener('click', () => {
+      drawerMochila.classList.remove('hidden');
+    });
+
+    btnFecharMochila.addEventListener('click', () => {
+      drawerMochila.classList.add('hidden');
+    });
+
+    btnLimparMochila.addEventListener('click', () => {
+      state.mochila = [];
+      dispararNotificacao("Mochila limpa com sucesso! 🎒");
+      render();
+    });
+
+    btnComecarEstudo.addEventListener('click', () => {
+      if (state.mochila.length > 0) {
+        abrirModal(state.mochila[0].id);
+        drawerMochila.classList.add('hidden');
+        dispararNotificacao("Roteiro de estudos iniciado! Boa sorte! 🏁");
+      } else {
+        dispararNotificacao("Adiciona primeiro um tema à mochila! 🎒");
+      }
+    });
+
+    // Filtro de Busca ao Digitar
+    inputPesquisa.addEventListener('input', (e) => {
+      state.pesquisa = e.target.value;
+      render();
+    });
+
+    // Renderização Inicial no Ecrã
+    render();
+  </script>
+</body>
+</html>
